@@ -51,7 +51,7 @@ When it's a player's turn, their phone buzzes and shows their options:
 
 - Deploy heroes to a zone.
 - Battle or Retreat.
-- Use abilities: Nana's nickname, Brody's peek, Reese's Pieces.
+- Use abilities: Nana's nickname and Brody's peek.
 - Play Training & Luck cards.
 - End battles (tap twice, so it isn't pressed by accident).
 - Pass the turn to the next player.
