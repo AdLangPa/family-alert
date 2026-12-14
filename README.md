@@ -65,6 +65,18 @@ The dice, animations and story all play out on the big screen. When it's not you
 - **Rejoining**: a player who reloads, locks their phone or loses signal can open the same link again. They get their own seat back automatically.
 - **Saving**: the game saves itself on the big screen's browser. Closing the tab and coming back resumes the game with the same room code.
 - **Only one phone per seat**: extra phones are told the seats are taken.
+- **Changed your mind?** Refreshing does *not* reset anything. That's on purpose, so a dead phone or a closed tab never loses the game.
+  - To take back a hero pick, a deploy or Nana's nickname, tap **Undo my last move** on your phone, or **Undo** at the top of the big screen. Undo works until dice are rolled or the next player acts.
+  - To start over completely, press **New game** on the big screen.
+  - To join a different room, tap **Leave this game** at the bottom of the phone screen.
+- **Teamwork**: in Advanced, send two or more heroes to the *same zone* before pressing Battle. Each one rolls, and all their points move the same marker. Abilities like Jeff's Huddle, Janet's Cheer and Donna & Wayne's Double Team only work this way.
+
+## Balance
+
+Hero stats and abilities were tuned with about 100,000 simulated games.
+- **Advanced:** whoever starts with any given hero wins between 47% and 54% of the time.
+- **Basic:** the range is wider, about 38% to 60%. With only one hero each, raw dice matter more.
+- **First player:** goes first and wins about 55% of Advanced games.
 
 ## Good to know
 

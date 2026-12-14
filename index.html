@@ -31,7 +31,7 @@ header .hb{display:flex;gap:8px;flex-wrap:wrap}
 <header>
   <h1>Family Alert!</h1>
   <div class="st" id="status">Setting up…</div>
-  <div class="hb"><button class="ghost" id="roomBtn" style="color:#fff;border-color:#fff">Room ····</button><label style="display:flex;align-items:center;gap:6px;color:#fff;font-weight:800">Speed <select id="spd"><option value="0">Slow</option><option value="1">Normal</option><option value="2">Fast</option></select></label><button class="ghost" id="rulesBtn" style="color:#fff;border-color:#fff">How to play</button><button id="newBtn">New game</button></div>
+  <div class="hb"><button class="ghost" id="undoBtn" style="color:#fff;border-color:#fff;display:none">Undo</button><button class="ghost" id="roomBtn" style="color:#fff;border-color:#fff">Room ····</button><label style="display:flex;align-items:center;gap:6px;color:#fff;font-weight:800">Speed <select id="spd"><option value="0">Slow</option><option value="1">Normal</option><option value="2">Fast</option></select></label><button class="ghost" id="rulesBtn" style="color:#fff;border-color:#fff">How to play</button><button id="newBtn">New game</button></div>
 </header>
 
 <style>
@@ -184,21 +184,21 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:
 {
 /* ================= DATA (edit names here) ================= */
 const HEROES=[
- {id:'nana',n:'Nana',t:'Songwriter and nicknamer',f:5,d:6,h:6,ab:'Nickname Song',tx:'Once per game, nickname a teammate in a zone: they roll +1 die until they go back to Headquarters.',c:'#ff8fb1'},
+ {id:'nana',n:'Nana',t:'Songwriter and nicknamer',f:5,d:5,h:6,ab:"Nickname Song",tx:"Once per game, give a hero in a zone a nickname (even herself): they roll +1 die until they go back to Headquarters.",c:'#ff8fb1'},
  {id:'erin',n:'Erin',t:'Super Mom',f:5,d:5,h:6,ab:'Kiss It Better',tx:'When Erin recovers at Headquarters, she also removes 1 hit from the most-hurt teammate there.',c:'#ff6b6b'},
- {id:'jeff',n:'Jeff',t:'The Coach',f:6,d:5,h:5,ab:'Halftime Huddle',tx:'When Jeff leads, the first teammate backing him up rolls +1 die.',c:'#4d96ff'},
- {id:'poppa',n:'Poppa',t:'Brings gifts from the casino',f:5,d:5,h:6,ab:'Lucky Streak',tx:'Once per turn, your team rerolls one blank die.',c:'#f4a261'},
- {id:'grammy',n:'Grammy',t:'Karate Grammy',f:6,d:5,h:4,ab:'Black Belt',tx:'When Grammy leads, she adds 1 point to her first roll each turn.',c:'#9b5de5'},
- {id:'adam',n:'Uncle Adam',t:'The silly one',f:4,d:5,h:6,ab:'Goofball',tx:'Once per turn in his zone, the first trouble face your team rolls becomes a blank.',c:'#06d6a0'},
- {id:'ainsley',n:'Ainsley',t:'First born',f:5,d:4,h:4,ab:'Born Leader',tx:'Hero and Leader: while at Headquarters, roll 2 bonus Experience dice when your team turns in villains (Advanced).',c:'#ffd166'},
- {id:'callan',n:'Callan',t:'Blue eyes',f:3,d:4,h:5,ab:'Blue-Eyed Stare',tx:'When recruiting, Callan rolls 2 extra dice.',c:'#48cae4'},
- {id:'reese',n:'Reese',t:"Reese's Pieces",f:5,d:4,h:3,ab:"Reese's Pieces",tx:'May roll 2 special dice instead: a super-star scores 4 and a star scores 2, but each trouble face hits a teammate in the zone.',c:'#ff9f1c'},
- {id:'dakota',n:'Dakota',t:'The dancer',f:4,d:5,h:3,ab:'Dance In',tx:'Can join a battle already in progress, and ignores her first trouble face each turn.',c:'#f15bb5'},
- {id:'brody',n:'Brody',t:'Phone and tablet wizard',f:3,d:4,h:5,ab:'Look It Up',tx:'On a Luck space, draw 2 cards and keep 1. Once per game, look at the top 3 Alert cards and put one on top.',c:'#00bbf9'},
- {id:'lj',n:'Laura Leigh & Jamie',t:'Build and sell houses',f:4,d:4,h:3,ab:'House Flippers',tx:'Every villain your team turns in is worth +2 Experience.',c:'#80b918'},
- {id:'dw',n:'Donna & Wayne',t:'The dynamic duo',f:3,d:4,h:4,ab:'Double Team',tx:'While they are in a zone, every other teammate there rolls +1 die.',c:'#e76f51'},
- {id:'janet',n:'Auntie Janet',t:'Dance mom',f:3,d:3,h:4,ab:'Front Row Cheer',tx:'Every other teammate in her zone rolls +2 dice, or +3 if Dakota is on your team.',c:'#c77dff'},
- {id:'kermit',n:'Kermit',t:"Uncle Adam's dog",f:3,d:3,h:3,ab:'Good Boy',tx:'Once per turn, Kermit rolls twice and keeps the better roll. Never seriously wounded: when knocked out he trots home fully healed.',c:'#a98467'}
+ {id:'jeff',n:'Jeff',t:'The Coach',f:4,d:5,h:6,ab:"Halftime Huddle",tx:"When Jeff leads, he and the first teammate backing him up each roll +1 die.",c:'#4d96ff'},
+ {id:'poppa',n:'Poppa',t:'Brings gifts from the casino',f:4,d:5,h:6,ab:'Lucky Streak',tx:'Once per turn, your team rerolls one blank die.',c:'#f4a261'},
+ {id:'grammy',n:'Grammy',t:'Karate Grammy',f:5,d:5,h:5,ab:"Black Belt",tx:"Once per game, when Grammy leads and scores, she adds 2 points to her roll.",c:'#9b5de5'},
+ {id:'adam',n:'Uncle Adam',t:'The silly one',f:4,d:5,h:6,ab:"Goofball",tx:"The first trouble face Uncle Adam rolls each turn becomes a blank.",c:'#06d6a0'},
+ {id:'ainsley',n:'Ainsley',t:'First born',f:5,d:4,h:4,ab:"Born Leader",tx:"While Ainsley is at Headquarters when your team turns in villains, roll 3 bonus Experience dice (1 in Basic).",c:'#ffd166'},
+ {id:'callan',n:'Callan',t:'Blue eyes',f:4,d:5,h:4,ab:"Blue-Eyed Stare",tx:"Callan rolls +1 die in every battle, and +3 dice when recruiting.",c:'#48cae4'},
+ {id:'reese',n:'Reese',t:"Reese's Pieces",f:4,d:5,h:4,ab:"Reese's Pieces",tx:"Reese's super-stars score 3 points instead of 2.",c:'#ff9f1c'},
+ {id:'dakota',n:'Dakota',t:'The dancer',f:4,d:5,h:3,ab:"Dance Moves",tx:"Can join a battle already in progress. Ignores her first 2 trouble faces each turn, and rolls +1 die when backing someone up.",c:'#f15bb5'},
+ {id:'brody',n:'Brody',t:'Phone and tablet wizard',f:4,d:5,h:4,ab:"Look It Up",tx:"Once per turn, reroll up to 2 of his blank dice. On a Luck space, draw 2 cards and keep 1. Once per game, peek at the top 3 Alert cards and put one on top.",c:'#00bbf9'},
+ {id:'lj',n:'Laura Leigh & Jamie',t:'Build and sell houses',f:4,d:5,h:3,ab:'House Flippers',tx:'Every villain your team turns in is worth +2 Experience.',c:'#80b918'},
+ {id:'dw',n:'Donna & Wayne',t:'The dynamic duo',f:3,d:4,h:4,ab:"Double Team",tx:"There are two of them, so they roll +3 dice, and every teammate in their zone rolls +1 die.",c:'#e76f51'},
+ {id:'janet',n:'Auntie Janet',t:'Dance mom',f:3,d:4,h:3,ab:"Front Row Cheer",tx:"Every teammate in her zone rolls +1 die (+2 if Dakota is on your team). Janet rolls +2 dice herself, or +3 when she battles alone.",c:'#c77dff'},
+ {id:'kermit',n:'Kermit',t:"Uncle Adam's dog",f:3,d:4,h:3,ab:"Good Boy",tx:"Rolls twice and keeps the better roll, and rolls +1 die when backing someone up. Never seriously wounded: when knocked out he trots home fully healed.",c:'#a98467'}
 ];
 const VILLAINS=[
  ['The Sock Monster',5,1,'Eats exactly one of every pair.'],['Monday Morning',6,2,'Alarm clocks, cold cereal, no mercy.'],['Broccoli Brigade',6,2,'You will finish your vegetables.'],
@@ -243,7 +243,7 @@ const H=Object.fromEntries(HEROES.map(h=>[h.id,h]));
 const tot=h=>h.f+h.d+h.h;
 
 /* ================= STATE ================= */
-let S=null;const UI={sel:null,speed:1,timer:null,reese:{},busy:false,ev:null,flash:{},newCards:[],hop:null,pop:null};
+let S=null;const UI={undo:[],sel:null,speed:1,timer:null,reese:{},busy:false,ev:null,flash:{},newCards:[],hop:null,pop:null};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const roll=n=>Array.from({length:n},()=>FACES[rnd(6)]);
@@ -327,7 +327,7 @@ function canDeploy(pid,id,zi){
   if(z.card.type==='r'&&team(pid).length>=4)return 'Your team is full (4 heroes).';
   if(!adv()&&Object.values(S.zones).some(zz=>zz.teams[pid]))return 'Basic game: one hero in one zone.';
   const t=z.teams[pid];
-  if(t&&t.started&&id!=='dakota'&&!p.arm.air)return 'Battle already in progress: only Dakota (Dance In) or the Minivan card can join.';
+  if(t&&t.started&&id!=='dakota'&&!p.arm.air)return 'Battle already in progress: only Dakota (Dance Moves) or the Minivan card can join.';
   return '';
 }
 function deploy(pid,id,zi){
@@ -340,30 +340,36 @@ function deploy(pid,id,zi){
 }
 function retreat(pid,zi){const t=S.zones[zi].teams[pid];if(!t)return;[...t.m].forEach(toHQ);S.t.fought.push(zi);log(`${esc(pn(pid))} retreats from Zone ${zi+1}.`)}
 function better(a,b){const sc=f=>pts(f)-1.5*f.filter(x=>x==='t').length;return sc(b)>sc(a)?b:a}
+const BAL={callanAll:1,callanRec:2,brodyBlanks:1,brodyMax:2,reeseSuper:3,kermitEvery:1,kermitBackup:0,kermitBackupDie:1,dwSelf:3,dwOthers:1,janetSelf:2,janetAlone:1,janetOthers:1,adamOwn:1,poppaOwn:0,grammyPts:2,grammyOnce:1,ainsleyAdv:3,ainsleyBasic:1,dakotaDodge:2,dakotaBackupDie:1,jeffDice:1,jeffSelf:1,ljBonus:2};
 function rollFor(pid,zi,id){
   const z=S.zones[zi],t=z.teams[pid],p=P(pid),h=H[id],c=S.ch[id];
   const rec=z.card.type==='r',lead=t.m[0]===id,notes=[];
   let n=rec?h.h:h.f;
   if(c.nick){n++;notes.push('nickname +1')}
-  if(rec&&id==='callan'){n+=2;notes.push('Blue-Eyed Stare +2')}
-  if(t.m[0]==='jeff'&&t.m[1]===id){n++;notes.push('Huddle +1')}
-  if(t.m.includes('dw')&&id!=='dw'){n++;notes.push('Double Team +1')}
-  if(t.m.includes('janet')&&id!=='janet'){const b=teamHas(pid,'dakota')?3:2;n+=b;notes.push('Cheer +'+b)}
+  if(id==='callan'){const b=BAL.callanAll+(rec?BAL.callanRec:0);if(b){n+=b;notes.push('Blue-Eyed Stare +'+b)}}
+  if(t.m[0]==='jeff'&&(t.m[1]===id||(BAL.jeffSelf&&id==='jeff'))&&BAL.jeffDice){n+=BAL.jeffDice;notes.push('Huddle +'+BAL.jeffDice)}
+  if(id==='kermit'&&!lead&&BAL.kermitBackupDie){n+=BAL.kermitBackupDie;notes.push('Fetch +'+BAL.kermitBackupDie)}
+  if(id==='dakota'&&!lead&&BAL.dakotaBackupDie){n+=BAL.dakotaBackupDie;notes.push('Dance break +'+BAL.dakotaBackupDie)}
+  if(t.m.includes('dw')&&id!=='dw'&&BAL.dwOthers){n+=BAL.dwOthers;notes.push('Double Team +'+BAL.dwOthers)}
+  if(id==='dw'&&BAL.dwSelf){n+=BAL.dwSelf;notes.push('Two of them +'+BAL.dwSelf)}
+  if(t.m.includes('janet')&&id!=='janet'){const b=BAL.janetOthers+(teamHas(pid,'dakota')?1:0);n+=b;notes.push('Cheer +'+b)}
+  if(id==='janet'&&BAL.janetSelf){const b=BAL.janetSelf+(t.m.length===1?BAL.janetAlone:0);n+=b;notes.push('Dance Mom +'+b)}
   if(p.arm.dice){n+=p.arm.dice;notes.push('Luck +'+p.arm.dice+' dice');p.arm.dice=0}
-  const reese=id==='reese'&&!rec&&p.reese;
-  if(reese){n=2;notes.push("Reese's Pieces")}
+  const reese=false;
   n=Math.min(9,n);
   let f=roll(n);
-  if(id==='kermit'&&!S.t.kermit){S.t.kermit=1;const g=roll(n);const bf=better(f,g);if(bf===g)notes.push('Good Boy reroll');f=bf}
-  if(teamHas(pid,'poppa')&&!S.t.poppa&&f.includes('x')){S.t.poppa=1;f[f.indexOf('x')]=FACES[rnd(6)];notes.push('Lucky Streak reroll')}
+  if(id==='kermit'&&(!BAL.kermitBackup||!lead)&&(BAL.kermitEvery||!S.t.kermit)){S.t.kermit=1;const g=roll(n);const bf=better(f,g);if(bf===g)notes.push('Good Boy reroll');f=bf}
+  if(teamHas(pid,'poppa')&&(!BAL.poppaOwn||id==='poppa')&&!S.t.poppa&&f.includes('x')){S.t.poppa=1;f[f.indexOf('x')]=FACES[rnd(6)];notes.push('Lucky Streak reroll')}
   const off=f.map(()=>false);
-  if(t.m.includes('adam')&&!S.t.adam.includes(zi)&&f.includes('t')){S.t.adam.push(zi);off[f.indexOf('t')]=true;notes.push('Goofball cancels a trouble')}
-  if(id==='dakota'&&!S.t.dakota){const k=f.findIndex((x,i)=>x==='t'&&!off[i]);if(k>=0){S.t.dakota=1;off[k]=true;notes.push('Dance In dodges a trouble')}}
+  if(t.m.includes('adam')&&(!BAL.adamOwn||id==='adam')&&!S.t.adam.includes(zi)&&f.includes('t')){S.t.adam.push(zi);off[f.indexOf('t')]=true;notes.push('Goofball cancels a trouble')}
+  if(id==='dakota'&&!S.t.dakota){let d=0;for(let j=0;j<BAL.dakotaDodge;j++){const k=f.findIndex((x,i)=>x==='t'&&!off[i]);if(k>=0){off[k]=true;d++}}if(d){S.t.dakota=1;notes.push(`Dance moves dodge ${d} trouble`)}}
+  if(id==='brody'&&BAL.brodyBlanks&&!S.t.brody&&f.includes('x')){S.t.brody=1;let k=BAL.brodyMax;f=f.map(x=>x==='x'&&k-->0?FACES[rnd(6)]:x);notes.push('Tablet reroll of blanks')}
   const live=f.filter((x,i)=>!off[i]);
-  let sc=reese?live.reduce((a,x)=>a+(x==='s'?2:x==='b'?4:0),0):pts(live);
+  let sc=pts(live);
+  if(id==='reese'&&BAL.reeseSuper!==2){const k=live.filter(x=>x==='b').length;if(k){sc+=k*(BAL.reeseSuper-2);notes.push("Reese's Pieces +"+k*(BAL.reeseSuper-2))}}
   let tr=live.filter(x=>x==='t').length;
   if(p.arm.pts){sc+=p.arm.pts;notes.push('Luck +'+p.arm.pts);p.arm.pts=0}
-  if(id==='grammy'&&lead&&!S.t.grammy){S.t.grammy=1;sc++;notes.push('Black Belt +1')}
+  if(id==='grammy'&&lead&&BAL.grammyPts&&(BAL.grammyOnce?!p.used.grammy:!S.t.grammy)&&sc>0){S.t.grammy=1;if(BAL.grammyOnce)p.used.grammy=1;sc+=BAL.grammyPts;notes.push('Black Belt +'+BAL.grammyPts)}
   if(p.arm.shield){if(tr)notes.push('Headphones block '+tr);tr=0;p.arm.shield=0}
   const r={pid,zi,id,f,off,sc,tr,notes,res:''};
   // hits
@@ -424,8 +430,8 @@ function turnIn(){
   const pid=cur(),p=P(pid);
   if(!p.pend.length){finish();return}
   let g=p.pend.reduce((a,c)=>a+c.x,0);const parts=[`${p.pend.length} villain${p.pend.length>1?'s':''} worth ${g}`];
-  if(teamHas(pid,'lj')){g+=2*p.pend.length;parts.push('House Flippers +'+2*p.pend.length)}
-  if(adv()&&teamHas(pid,'ainsley')&&S.ch.ainsley.loc==='hq'){const b=pts(roll(2));g+=b;parts.push('Born Leader +'+b)}
+  if(teamHas(pid,'lj')){g+=BAL.ljBonus*p.pend.length;parts.push('House Flippers +'+BAL.ljBonus*p.pend.length)}
+  if((adv()||BAL.ainsleyBasic)&&teamHas(pid,'ainsley')&&S.ch.ainsley.loc==='hq'){const b=pts(roll(adv()?BAL.ainsleyAdv:BAL.ainsleyBasic));g+=b;parts.push('Born Leader +'+b)}
   p.caps.push(...p.pend);p.pend=[];
   moveXP(pid,g,parts.join(', '));
 }
@@ -495,13 +501,13 @@ function cpuPlan(){
     const ready=team(pid).filter(id=>S.ch[id].loc==='hq'&&!S.t.acted.includes(id)&&(S.ch[id].hits===0||H[id].d-S.ch[id].hits>=3));
     if(ready.length&&!S.t.noBattle){
       let best=-1,bv=0;
-      S.zones.forEach((z,zi)=>{if(!z.card||S.t.fought.includes(zi))return;const t=z.teams[pid];if(t&&t.started)return;
+      S.zones.forEach((z,zi)=>{if(!z.card||S.t.fought.includes(zi))return;const t=z.teams[pid];if(t&&t.started&&!ready.some(id=>!canDeploy(pid,id,zi)))return;
         let v;if(z.card.type==='r'){if(!adv()||team(pid).length>=4)return;v=(team(pid).length<3?1.2:.3)/Math.max(1,z.card.s-10)}else v=z.card.x/Math.max(1,z.card.s-(t?t.pos:0));
         if(v>bv){bv=v;best=zi}});
       if(best>=0){const rec=S.zones[best].card.type==='r';const order=ready.sort((a,b)=>rec?H[b].h-H[a].h:H[b].f-H[a].f);const ids=(adv()?order:order.slice(0,1)).filter(id=>!canDeploy(pid,id,best));if(ids.length)return {t:'deploy',zi:best,ids}}
     }
   }
-  if(adv()&&!p.used.nana&&teamHas(pid,'nana')){const tgt=team(pid).find(id=>S.ch[id].loc==='zone'&&!S.ch[id].nick);if(tgt)return {t:'nana',id:tgt}}
+  if(!p.used.nana&&teamHas(pid,'nana')){const tgt=team(pid).find(id=>S.ch[id].loc==='zone'&&!S.ch[id].nick);if(tgt)return {t:'nana',id:tgt}}
   const zi=S.zones.findIndex((z,i)=>z.teams[pid]&&!S.t.fought.includes(i));
   if(zi>=0){const bi=p.held.findIndex(c=>['dice','pts','shield'].includes(c.k));if(bi>=0&&!p.arm.dice&&!p.arm.pts&&!p.arm.shield)return {t:'luck',idx:bi};return {t:'fight',zi}}
   return {t:'end'};
@@ -603,8 +609,17 @@ async function runAnim(a){
     default:await withEvents(()=>runSync(a));
   }
 }
+const UNDOABLE={draft:'pick',deploy:'move',nana:'nickname'};
+function actorOf(a){return a.t==='draft'||a.t==='keep'?(a.t==='draft'?S.draft.turn:S.choice.pid):cur()}
+function undoLast(seat){
+  if(UI.busy||!UI.undo.length)return false;const u=UI.undo[UI.undo.length-1];
+  if(seat!=null&&u.seat!==seat)return false;
+  UI.undo.pop();S=JSON.parse(u.snap);log(`${esc(P(u.seat).name)} takes back their last ${u.what}.`);
+  if(UI.modal==='draft'||UI.modal==='choice')closeOv();commit();return true}
 async function act(a){
-  if(UI.busy)return;UI.busy=true;render();pushViews();
+  if(UI.busy)return;
+  try{const who=actorOf(a);if(UNDOABLE[a.t]&&P(who)&&!P(who).cpu){if(UI.undo.length&&UI.undo[UI.undo.length-1].seat!==who)UI.undo=[];UI.undo.push({snap:JSON.stringify(S),seat:who,what:UNDOABLE[a.t]});if(UI.undo.length>12)UI.undo.shift()}else UI.undo=[]}catch(e){UI.undo=[]}
+  UI.busy=true;render();pushViews();
   try{await runAnim(a)}catch(e){console.error(e)}
   finally{UI.busy=false;commit()}
 }
@@ -673,10 +688,9 @@ function rActs(){
   else if(S.phase==='battle'){
     if(S.t.noBattle)h+='<p>Your team is grounded this turn. End your turn to recover.</p>';
     else{
-      h+=UI.sel?`<p><b>${esc(nm(UI.sel))}</b> selected. Send to:</p><div class="row">${S.zones.map((z,zi)=>{const r=canDeploy(pid,UI.sel,zi);return `<button class="alt" data-dep="${zi}" ${r?'disabled title="'+esc(r)+'"':''}>Zone ${zi+1}</button>`}).join('')}</div><p class="hint" id="why"></p>`:'<p class="hint">Click a hero at Headquarters (in your team panel) to deploy them. The first hero in a zone leads.</p>';
+      h+=UI.sel?`<p><b>${esc(nm(UI.sel))}</b> selected. Send to:</p><div class="row">${S.zones.map((z,zi)=>{const r=canDeploy(pid,UI.sel,zi);return `<button class="alt" data-dep="${zi}" ${r?'disabled title="'+esc(r)+'"':''}>Zone ${zi+1}</button>`}).join('')}</div><p class="hint" id="why"></p>`:'<p class="hint">Click a hero at Headquarters (in your team panel) to deploy them. The first hero in a zone leads.'+(adv()?' Send two or more heroes to the <b>same zone</b> to team up: everyone rolls and all their points add together.':'')+'</p>';
       const zs=S.zones.map((z,zi)=>z.teams[pid]&&!S.t.fought.includes(zi)?zi:-1).filter(x=>x>=0);
       if(zs.length)h+=`<div class="row">${zs.map(zi=>`<button data-fight="${zi}">${S.zones[zi].card.type==='r'?'Recruit':'Battle'} in Zone ${zi+1}</button><button class="ghost" data-ret="${zi}">Retreat</button>`).join('')}</div>`;
-      if(teamHas(pid,'reese')&&S.ch.reese.loc!=='deck')h+=`<label class="ck"><input type="checkbox" id="reese" ${p.reese?'checked':''}> Reese uses Reese's Pieces when she battles</label>`;
       if(teamHas(pid,'nana')&&!p.used.nana){const tg=team(pid).filter(id=>S.ch[id].loc==='zone');if(tg.length)h+=`<div class="row">${tg.map(id=>`<button class="ghost" data-nana="${id}">Nana nicknames ${esc(nm(id))}</button>`).join('')}</div>`}
       if(teamHas(pid,'brody')&&!p.used.brody&&S.alert.length)h+=`<button class="ghost" id="peek">Brody: look at the top 3 Alert cards</button>`;
     }
@@ -708,7 +722,7 @@ function rChoice(){
     $('ov').classList.add('on')}
   else if(UI.modal==='choice')closeOv();
 }
-function render(){if(!S)return;rStatus();rBoard();rTeams();rActs();rDice();rDraft();rChoice();$('log').innerHTML=S.log.slice(0,80).map(m=>`<p>${m}</p>`).join('')}
+function render(){if(!S)return;{const u=$('undoBtn');if(u){const x=UI.undo[UI.undo.length-1];u.style.display=x&&!UI.busy?'':'none';if(x)u.textContent=`Undo ${P(x.seat)?.name||''}'s ${x.what}`}}rStatus();rBoard();rTeams();rActs();rDice();rDraft();rChoice();$('log').innerHTML=S.log.slice(0,80).map(m=>`<p>${m}</p>`).join('')}
 function save(){try{localStorage.setItem('familyAlert',JSON.stringify(S))}catch(e){}}
 function commit(){render();save();schedule();pushViews()}
 function closeOv(){$('ov').classList.remove('on');UI.modal=null}
@@ -731,6 +745,7 @@ function setupDlg(){
 function rulesDlg(){UI.modal='rules';$('dlg').innerHTML=`<h2>How to play</h2><div class="rules">
 <p>Lead your team of family heroes into three Battle Zones, defeat everyday villains and race around the Experience Track. These are the original game's rules with a family reskin.</p>
 <h3>The dice</h3><ul><li>Each die has two stars (1 point), one super-star (2 points), one trouble face (1 hit) and two blanks. You roll at most 9 dice.</li></ul>
+<h3>Teamwork: using two or more heroes together</h3><ul><li>In Advanced you can send several heroes into the <b>same zone</b> before you battle there. The first one in is the leader; the rest are backups.</li><li>When you press Battle, the leader rolls, then each backup rolls in turn. <b>All their points add together</b> and move the same marker, so two heroes beat a villain about twice as fast.</li><li>Many abilities only work in a team: Jeff's Huddle, Janet's Cheer, Donna &amp; Wayne's Double Team, and Kermit's and Dakota's backup dice.</li><li>Add every hero you want <i>before</i> the first roll: once the leader has moved, only Dakota (or the Minivan card) can join.</li></ul>
 <h3>Each turn</h3><ul><li><b>Set up zones:</b> any empty zone gets a new Alert card. A villain's Strength is marked in pink on the zone's track. In Advanced, a Recruit card reveals a hero you can win over; their Total Power is the target.</li>
 <li><b>Battle:</b> send heroes from Headquarters who have fewer hits than their Durability. The first hero in a zone is the leader. The leader rolls Fight dice, then backups roll one at a time; every point moves your leader up the track. Each trouble face is a hit on the hero who rolled.</li>
 <li>Reach or pass the Strength mark to capture the villain. Every hero in that zone, from every team, goes back to Headquarters. Leaders can't share a space: land on one and it's bumped back a space.</li>
@@ -746,7 +761,7 @@ function startFromDlg(){
   const n=+$('np').value,mode=document.querySelector('[name=md]:checked').value,deal=document.querySelector('[name=dl]:checked').value;
   const players=[0,1,2,3].slice(0,n).map(i=>({name:$('pn'+i).value.trim()||'Player '+(i+1),ctl:$('pc'+i).value,cpu:$('pc'+i).value==='cpu',color:$('pk'+i).value}));
   try{localStorage.setItem('familyAlertSetup',JSON.stringify({n,mode,deal,players:[0,1,2,3].map(i=>({name:$('pn'+i).value,ctl:$('pc'+i).value}))}))}catch(e){}
-  closeOv();UI.ev=[];newGame({mode,deal,players});const ev=UI.ev;UI.ev=null;$('dice').innerHTML='<p class="hint">Rolls appear here.</p>';
+  closeOv();UI.undo=[];UI.ev=[];newGame({mode,deal,players});const ev=UI.ev;UI.ev=null;$('dice').innerHTML='<p class="hint">Rolls appear here.</p>';
   (async()=>{UI.busy=true;render();try{await playEvents(clone(S),ev)}finally{UI.busy=false;commit()}})();
 }
 
@@ -756,6 +771,7 @@ document.addEventListener('click',e=>{
   const pid=S?cur():0,d=b.dataset;
   if(b.id==='newBtn'){setupDlg();return}
   if(b.id==='roomBtn'){roomDlg();return}
+  if(b.id==='undoBtn'){undoLast(null);return}
   if(d.setctl!==undefined&&S){const q=P(+d.setctl);q.ctl=b.dataset.v;q.cpu=q.ctl==='cpu';log(`${esc(q.name)} now plays on ${q.ctl==='cpu'?'the computer':q.ctl==='phone'?'their phone':'this screen'}.`);roomDlg();commit();return}
   if(b.id==='rulesBtn'){rulesDlg();return}
   if(b.id==='closeR'||b.id==='cancel'){closeOv();if(S&&S.phase==='draft')rDraft();schedule();pushViews();return}
@@ -847,9 +863,10 @@ function onNet(id,m){
   if(c.seat==null)return;
   if(m.type==='name'&&lobbyOpen()){const inp=$('pn'+c.seat);if(inp)inp.value=String(m.name||'').slice(0,24);c.name=inp?inp.value:c.name;pushViews();return}
   if(m.type==='act'){if(allowed(c.seat,m.a))act(m.a);else pushViews();return}
+  if(m.type==='undo'){if(!undoLast(c.seat))pushViews();return}
   if(m.type==='reese'&&S&&teamHas(c.seat,'reese')){P(c.seat).reese=!!m.on;save();pushViews();return}
   if(m.type==='peek'&&S&&canPeek(c.seat)){const n=Math.min(3,S.alert.length);c.send({type:'peek',cards:S.alert.slice(-n).map((x,k)=>({i:S.alert.length-n+k,label:x.type==='r'?'Recruit a hero':`${x.n} · Strength ${x.s} · XP ${x.x}`}))});return}
-  if(m.type==='top'&&S&&canPeek(c.seat)){const i=+m.i;if(i>=S.alert.length-3&&i>=0&&i<S.alert.length){const x=S.alert.splice(i,1)[0];S.alert.push(x);P(c.seat).used.brody=1;log('Brody puts an Alert card on top of the deck.');commit()}return}
+  if(m.type==='top'&&S&&canPeek(c.seat)){const i=+m.i;if(i>=S.alert.length-3&&i>=0&&i<S.alert.length){UI.undo=[];const x=S.alert.splice(i,1)[0];S.alert.push(x);P(c.seat).used.brody=1;log('Brody puts an Alert card on top of the deck.');commit()}return}
 }
 function canPeek(seat){return S&&!UI.busy&&cur()===seat&&S.phase==='battle'&&teamHas(seat,'brody')&&!P(seat).used.brody&&S.alert.length>0&&P(seat).ctl==='phone'}
 function allowed(seat,a){
@@ -886,13 +903,13 @@ function buildView(seat){
     grounded:!!(live&&S.t.noBattle),skipNext:p.skip,
     team:team(seat).map(id=>({...heroView(id),hits:S.ch[id].hits,loc:locTxt(id),home:S.ch[id].loc==='hq',dep:live?S.zones.map((z,zi)=>canDeploy(seat,id,zi)):null})),
     zones:S.zones.map((z,zi)=>({zi,card:z.card?(z.card.type==='v'?{type:'v',n:z.card.n,s:z.card.s,x:z.card.x,f:z.card.f}:{type:'r',n:H[z.card.id].n,s:z.card.s}):null,
-      teams:Object.entries(z.teams).map(([k,t])=>({name:P(+k).name,color:P(+k).color,pos:t.pos,m:t.m.map(nm),mine:+k===seat})),
+      teams:Object.entries(z.teams).map(([k,t])=>({name:P(+k).name,color:P(+k).color,pos:t.pos,m:t.m.map(nm),mine:+k===seat,started:!!t.started})),
       canFight:live&&!S.t.noBattle&&!!z.teams[seat]&&!S.t.fought.includes(zi)})),
     held:p.held.map((c,i)=>({i,n:c.n,tx:c.tx,k:c.k})),arm:p.arm,caps:p.caps.map(c=>c.n+' · '+c.x+' XP'),
     others:S.players.map((q,i)=>({i,name:q.name,xp:q.xp,color:q.color})).filter(o=>o.i!==seat),
     nana:live&&!S.t.noBattle&&teamHas(seat,'nana')&&!p.used.nana?team(seat).filter(id=>S.ch[id].loc==='zone'&&!S.ch[id].nick).map(id=>({id,n:nm(id)})):[],
-    brody:canPeek(seat),reese:teamHas(seat,'reese')?!!p.reese:null,
-    canEnd:live,canNext:myTurn&&S.phase==='done'&&p.ctl==='phone',nextName:S.players[(cur()+1)%S.players.length].name,
+    brody:canPeek(seat),reese:null,
+    canUndo:!!(UI.undo.length&&UI.undo[UI.undo.length-1].seat===seat&&!UI.busy),undoWhat:UI.undo.length?UI.undo[UI.undo.length-1].what:'',canEnd:live,canNext:myTurn&&S.phase==='done'&&p.ctl==='phone',nextName:S.players[(cur()+1)%S.players.length].name,
     draft:draft&&myTurn&&p.ctl==='phone'?{per:S.draft.per,mine:team(seat).map(nm),options:S.power.map(heroView)}:null,
     choice:S.phase==='choose'&&S.choice&&S.choice.pid===seat&&p.ctl==='phone'?S.choice.cards.map(c=>({n:c.n,tx:c.tx})):null,
     log:S.log.slice(0,10).map(strip)};
@@ -919,7 +936,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#newRoom');if(!b
 /* ================= BOOT ================= */
 try{const v=localStorage.getItem('familyAlertSpeed');if(v!=null)UI.speed=+v}catch(e){}
 $('spd').value=UI.speed;
-window.FA={get NET(){return NET},get S(){return S},get busy(){return UI.busy},newGame:c=>{newGame(c);commit()},cpuStep,cpuPlan,act,commit,setSpeed:v=>{UI.speed=v}};
+window.FA={get H(){return H},BAL,get NET(){return NET},get S(){return S},get busy(){return UI.busy},newGame:c=>{newGame(c);commit()},cpuStep,cpuPlan,act,commit,setSpeed:v=>{UI.speed=v}};
 function start(data){
   let s=data&&data.v?data:null;
   if(!s){try{s=JSON.parse(localStorage.getItem('familyAlert'))}catch(e){}}
