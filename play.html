@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff3d7f">
+<title>Family Alert controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1238;--panel:#261847;--ink:#fff8ea;--mute:#c9bde6;--yel:#ffd23f;--pink:#ff3d7f;--teal:#19c2b0;--line:#4a3680;--me:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+h1,h2,h3,.comic{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.03em;line-height:1.05;margin:0}
+button{font:inherit;font-weight:800;min-height:52px;padding:10px 16px;border-radius:12px;border:2px solid #000;background:var(--yel);color:#1a0f33;box-shadow:3px 3px 0 #000;width:100%;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button:disabled{opacity:.4;box-shadow:none}
+button.alt{background:var(--teal)}button.red{background:var(--pink);color:#fff}button.ghost{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input{font:inherit;font-size:20px;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:#160d2c;color:var(--ink);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--pink);border-bottom:4px solid #000;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+.top h1{font-size:30px;color:var(--yel);-webkit-text-stroke:1px #000;text-shadow:2px 2px 0 #000;flex:1}
+.chip{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid #000;vertical-align:-3px}
+.st{font-size:13px;font-weight:800;color:#fff;text-align:right}
+main{padding:14px max(14px,env(safe-area-inset-left,0px)) calc(30px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);border:3px solid #000;border-radius:16px;padding:14px;box-shadow:4px 4px 0 #000}
+.box h2{font-size:30px;color:var(--yel);margin-bottom:8px}
+.hint{color:var(--mute);font-size:15px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px}
+.now{background:#000;border:3px solid var(--yel);border-radius:14px;padding:10px 12px;font-weight:800}
+.now small{display:block;color:var(--yel);font-family:Bangers,Impact,sans-serif;font-size:20px;font-weight:400}
+.turn{background:var(--yel);color:#1a0f33;border:3px solid #000;border-radius:16px;padding:14px;box-shadow:4px 4px 0 #000;animation:pulse 1.6s ease-in-out infinite}
+.turn h2{font-size:40px}
+@keyframes pulse{0%,100%{transform:none}50%{transform:scale(1.015)}}
+.hero{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:#1a1035;border:2px solid var(--line);border-radius:12px;padding:10px}
+.hero.sel{border-color:var(--yel)}
+.av{width:44px;height:44px;border-radius:50%;border:3px solid #000;display:grid;place-items:center;font-family:Bangers,Impact,sans-serif;font-size:20px;color:#000}
+.hn{font-weight:800}.hn small{color:var(--mute);font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:800;margin:3px 0}.stats span{background:#120a24;border-radius:6px;padding:0 6px}
+.abl{font-size:14px;color:var(--mute)}
+.hits{display:flex;gap:3px;flex-wrap:wrap;margin:4px 0}
+.hx{width:18px;height:18px;border-radius:4px;border:2px solid #000;background:#efe6ff}.hx.on{background:var(--pink)}.hx.pic{background:#000;border-color:var(--pink)}
+.loc{font-size:13px;font-weight:800;color:var(--teal)}
+.zone{background:#1a1035;border:2px solid var(--line);border-radius:12px;padding:10px}
+.zone .zt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.zone .zn{font-family:Bangers,Impact,sans-serif;font-size:24px;color:var(--yel)}
+.zone .zs{font-weight:800;font-size:14px}
+.trk{height:12px;background:#120a24;border-radius:6px;position:relative;margin:6px 0;border:1px solid var(--line)}
+.trk i{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;border:2px solid #000;transform:translateX(-50%)}
+.trk b{position:absolute;top:-6px;width:4px;height:22px;background:var(--pink);transform:translateX(-50%)}
+.tm{font-size:14px;font-weight:700}
+.luck{background:#1d7f78;border:2px solid #000;border-radius:12px;padding:10px}
+.luck b{display:block}
+.sheet{position:fixed;inset:0;background:rgba(10,4,24,.85);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.sheet.on{display:flex}
+.sheet .in{background:var(--panel);border:3px solid #000;border-radius:18px;padding:16px;width:min(100%,560px);max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:env(safe-area-inset-bottom,0px)}
+.sheet h3{font-size:30px;color:var(--yel)}
+.log p{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.big{font-family:Bangers,Impact,sans-serif;font-size:48px;color:var(--yel);text-align:center;-webkit-text-stroke:1px #000;text-shadow:3px 3px 0 #000}
+.err{color:var(--pink);font-weight:800}
+label.tg{display:flex;align-items:center;gap:10px;font-weight:800;min-height:44px}label.tg input{width:26px;height:26px;min-height:0}
+</style>
+<div class="top"><h1>Family Alert!</h1><div class="st" id="st">Not connected</div></div>
+<main id="app"><div class="box"><p>Loading…</p></div></main>
+<div class="sheet" id="sheet"><div class="in" id="sin"></div></div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script>
+{
+const QS=new URLSearchParams(location.search);
+const NMODE=QS.get('net')==='bc'?'bc':'peer';
+const PREFIX='famalert-v1-';
+const PSRV=(QS.get('peer')||'').trim();
+function peerOpts(){if(!PSRV)return {debug:0};const [h,pt]=PSRV.split(':');const loc=/^(localhost|127\.|192\.168\.|10\.)/.test(h);return {debug:0,host:h,port:+(pt||(loc?9000:443)),path:'/',secure:!loc}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS=(QS.get('slot')||'').replace(/\W/g,'').slice(0,8);
+const store={get:(k,d)=>{try{return localStorage.getItem(k+NS)??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k+NS,v)}catch(e){}}};
+let token=store.get('famalertToken',null);if(!token){token=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('famalertToken',token)}
+const ST={code:(QS.get('room')||store.get('famalertRoom','')).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),name:store.get('famalertName',''),screen:'join',conn:null,peer:null,view:null,msg:'',sel:null,confirmEnd:false,wasTurn:false,peek:null,joined:false,lastHits:{}};
+
+/* ---------- connection ---------- */
+function status(t,bad){const e=$('st');e.textContent=t;e.style.color=bad?'#1a0f33':'#fff'}
+let retry=0,bc=null,bcId=null;
+function send(m){try{if(NMODE==='bc'){bc&&bc.postMessage({to:'host',from:bcId,msg:m})}else if(ST.conn&&ST.conn.open)ST.conn.send(m)}catch(e){}}
+function connect(){
+  if(!ST.code||ST.code.length!==4){ST.screen='join';render();return}
+  store.set('famalertRoom',ST.code);store.set('famalertName',ST.name);
+  ST.joined=true;status('Connecting…');
+  if(NMODE==='bc'){
+    if(bc)bc.close();bcId=bcId||('p'+Math.random().toString(36).slice(2));bc=new BroadcastChannel(PREFIX+ST.code);
+    bc.onmessage=e=>{if(e.data&&e.data.to===bcId)onMsg(e.data.msg)};
+    send({type:'hello',name:ST.name,token});return;
+  }
+  if(typeof Peer==='undefined'){ST.screen='error';ST.msg='The connection library did not load. Check your internet and reload.';render();return}
+  if(!ST.peer||ST.peer.destroyed){
+    ST.peer=new Peer(peerOpts());
+    ST.peer.on('open',()=>openConn());
+    ST.peer.on('error',e=>{
+      if(e.type==='peer-unavailable'){status('Room not found',1);ST.screen='error';ST.msg=`No game is open with room code ${ST.code}. Check the code on the big screen.`;render();setTimeout(openConn,4000);return}
+      status('Reconnecting…',1);setTimeout(()=>{if(ST.peer.destroyed){ST.peer=null;connect()}else if(ST.peer.disconnected)ST.peer.reconnect();else openConn()},2500)});
+    ST.peer.on('disconnected',()=>{status('Reconnecting…',1);setTimeout(()=>{try{ST.peer.reconnect()}catch(e){}},1500)});
+  }else openConn();
+}
+function openConn(){
+  if(!ST.peer||!ST.peer.open)return;
+  try{ST.conn&&ST.conn.close()}catch(e){}
+  const c=ST.peer.connect(PREFIX+ST.code,{reliable:true});ST.conn=c;
+  c.on('open',()=>{retry=0;status('Connected');send({type:'hello',name:ST.name,token})});
+  c.on('data',onMsg);
+  c.on('close',()=>{if(ST.conn!==c)return;status('Reconnecting…',1);setTimeout(openConn,Math.min(8000,1500+retry++*1000))});
+  c.on('error',()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ST.joined){wake();if(NMODE==='peer'&&(!ST.conn||!ST.conn.open))connect()}});
+let wl=null;async function wake(){try{if('wakeLock' in navigator&&(!wl||wl.released))wl=await navigator.wakeLock.request('screen')}catch(e){}}
+
+function onMsg(m){
+  if(!m||typeof m!=='object')return;
+  if(m.type==='welcome'){status('Connected');ST.screen='game';render();return}
+  if(m.type==='full'){ST.screen='error';ST.msg=m.why||'No seat available.';render();return}
+  if(m.type==='kicked'){ST.screen='error';ST.msg='This phone was disconnected by the host (or you joined on another device). Tap Rejoin to connect again.';render();return}
+  if(m.type==='peek'){ST.peek=m.cards;sheetPeek();return}
+  if(m.type==='view'){
+    const v=m.v,was=ST.view;ST.view=v;ST.screen='game';
+    if(v.code&&v.code!==ST.code){ST.code=v.code}
+    const turnNow=!!(v.myTurn&&!v.lobby&&v.phase!=='over'&&(v.canEnd||v.draft||v.choice||v.canNext));
+    if(turnNow&&!ST.wasTurn)buzz([120,80,120]);
+    ST.wasTurn=turnNow;
+    if(v.team){let hurt=false;for(const h of v.team){if(h.hits>(ST.lastHits[h.id]??h.hits))hurt=true;ST.lastHits[h.id]=h.hits}if(hurt)buzz(60)}
+    if(!v.canEnd)ST.confirmEnd=false;
+    if(ST.sel&&!(v.team||[]).some(h=>h.id===ST.sel&&h.home))ST.sel=null;
+    render();return}
+}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ---------- render ---------- */
+const hitsHtml=h=>{let s='';for(let i=0;i<h.d;i++)s+=`<span class="hx${i<h.hits?' on':''}"></span>`;for(let i=h.d;i<h.hits;i++)s+='<span class="hx pic"></span>';return s};
+const ini=n=>n.split(/[ &]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2);
+function heroHtml(h,extra=''){return `<div class="hero${ST.sel===h.id?' sel':''}"><div class="av" style="background:${esc(h.c)}">${esc(ini(h.n))}</div><div><div class="hn">${esc(h.n)} <small>${esc(h.t)}</small></div><div class="stats"><span>Fight ${h.f}</span><span>Dur ${h.d}</span><span>Heart ${h.h}</span></div><div class="abl"><b>${esc(h.ab)}:</b> ${esc(h.tx)}</div>${h.hits!=null?`<div class="hits">${hitsHtml(h)}</div><div class="loc">${esc(h.loc)}</div>`:''}${extra}</div></div>`}
+function zoneHtml(z,v){
+  if(!z.card)return `<div class="zone"><div class="zt"><span class="zn">Zone ${z.zi+1}</span><span class="zs">Empty</span></div></div>`;
+  const c=z.card,s=c.s;
+  const pins=z.teams.map(t=>`<i style="left:${Math.min(100,t.pos/s*100)}%;background:${esc(t.color)}"></i>`).join('');
+  return `<div class="zone"><div class="zt"><span class="zn">Zone ${z.zi+1}: ${esc(c.type==='r'?'Recruit '+c.n:c.n)}</span><span class="zs">${c.type==='r'?'Needs '+s:'Strength '+s+' · XP '+c.x}</span></div>
+  <div class="trk"><b style="left:100%"></b>${pins}</div>
+  ${z.teams.map(t=>`<div class="tm"><span class="chip" style="background:${esc(t.color)}"></span> ${esc(t.name)}: ${esc(t.m.join(', '))} · ${t.pos?'space '+t.pos:'ready'}${t.mine?' (you)':''}</div>`).join('')||'<div class="hint">No one is battling here yet.</div>'}
+  ${z.canFight&&!v.busy?`<div class="row" style="margin-top:8px"><button data-a='{"t":"fight","zi":${z.zi}}'>${c.type==='r'?'Recruit':'Battle'}!</button><button class="ghost" data-a='{"t":"retreat","zi":${z.zi}}'>Retreat</button></div>`:''}</div>`;
+}
+function render(){
+  const a=$('app'),v=ST.view;
+  if(ST.screen==='join'||!ST.joined){
+    a.innerHTML=`<div class="box stack"><h2>Join a game</h2><p class="hint">Enter the room code shown on the big screen.</p>
+    <label>Room code<input id="code" autocomplete="off" autocapitalize="characters" maxlength="4" value="${esc(ST.code)}" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800"></label>
+    <label>Your name<input id="nm" maxlength="24" value="${esc(ST.name)}" placeholder="Your name"></label>
+    <button id="join">Join</button></div>`;return}
+  if(ST.screen==='error'){a.innerHTML=`<div class="box stack"><h2>Hmm…</h2><p class="err">${esc(ST.msg)}</p><button id="rejoin">Rejoin</button><button class="ghost" id="change">Change room code</button></div>`;return}
+  if(!v){a.innerHTML=`<div class="box"><p>Connecting to room <b>${esc(ST.code)}</b>…</p><p class="hint">Make sure the big screen has the game open.</p></div>`;return}
+  status(`Room ${v.code}`);
+  if(v.lobby){a.innerHTML=`<div class="box stack"><h2>You're in!</h2><p><span class="chip" style="background:${esc(v.color)}"></span> You are <b>${esc(v.name)}</b> (player ${v.seat+1}).</p><label>Change your name<input id="rn" maxlength="24" value="${esc(v.name)}"></label><button class="ghost" id="rename">Update name</button><p class="hint">Waiting for the host to start the game on the big screen.</p></div>`;return}
+  if(v.spectator){a.innerHTML=`<div class="box"><h2>Watching</h2><p>Your seat isn't a phone seat in this game. Ask the host to switch you to "Phone" under the Room button.</p></div>`;return}
+  document.documentElement.style.setProperty('--me',v.color);
+  let h=`<div class="now"><small><span class="chip" style="background:${esc(v.color)}"></span> ${esc(v.name)} · Experience ${v.xp}/${v.goal} · Round ${v.round}</small>${esc(v.cap||(v.myTurn?'Your turn':v.curName+' is playing'))}</div>`;
+  if(v.phase==='over'){h+=`<div class="box"><div class="big">${esc(v.winner)} wins!</div><p class="hint" style="text-align:center">The host can start a new game from the big screen.</p></div>`}
+  else if(v.draft){h+=`<div class="turn"><h2>Choose a hero</h2><p>Pick ${v.draft.per} in total.${v.draft.mine.length?' You have: '+esc(v.draft.mine.join(', ')):''}</p></div><div class="stack">${v.draft.options.map(o=>heroHtml(o,`<button style="margin-top:8px" ${v.busy?'disabled':''} data-a='${esc(JSON.stringify({t:'draft',id:o.id}))}'>Pick ${esc(o.n)}</button>`)).join('')}</div>`}
+  else if(v.choice){h+=`<div class="turn"><h2>Brody looks it up</h2><p>Keep one card. The other is discarded.</p></div><div class="stack">${v.choice.map((c,i)=>`<div class="luck"><b>${esc(c.n)}</b>${esc(c.tx)}<button class="alt" style="margin-top:8px" data-a='{"t":"keep","i":${i}}'>Keep this one</button></div>`).join('')}</div>`}
+  else if(v.canEnd){
+    h+=`<div class="turn"><h2>Your turn!</h2><p>${v.busy?'Watch the big screen…':v.grounded?'Your team is grounded: end your turn to recover.':'Send heroes into battle, then battle in each zone you are in.'}</p></div>`;
+    if(!v.grounded){
+      const home=v.team.filter(t=>t.home);
+      h+=`<div class="box"><h2>Deploy</h2>${home.length?`<p class="hint">Tap a hero at Headquarters, then pick a zone. The first hero in a zone leads.</p><div class="stack">${home.map(t=>{const ok=t.dep.some(r=>!r);const sel=ST.sel===t.id;
+        return heroHtml(t,ok?(sel?`<div class="row" style="margin-top:8px">${t.dep.map((r,zi)=>`<button class="alt" ${r||v.busy?'disabled':''} data-a='${esc(JSON.stringify({t:'deploy',zi,ids:[t.id]}))}'>Zone ${zi+1}</button>`).join('')}</div>${t.dep.filter(Boolean).length?`<p class="hint">${esc([...new Set(t.dep.filter(Boolean))].join(' '))}</p>`:''}`:`<button class="ghost" style="margin-top:8px" data-sel="${esc(t.id)}">Deploy ${esc(t.n)}</button>`):`<p class="hint">${esc(t.dep.find(Boolean)||'')}</p>`)}).join('')}</div>`:'<p class="hint">No heroes at Headquarters.</p>'}</div>`;
+    }
+    h+=`<div class="box"><h2>Battle zones</h2><div class="stack">${v.zones.map(z=>zoneHtml(z,v)).join('')}</div></div>`;
+    const ab=[];
+    if(v.nana.length)ab.push(...v.nana.map(n=>`<button class="ghost" ${v.busy?'disabled':''} data-a='${esc(JSON.stringify({t:'nana',id:n.id}))}'>Nana nicknames ${esc(n.n)}</button>`));
+    if(v.brody)ab.push(`<button class="ghost" ${v.busy?'disabled':''} id="peek">Brody: peek at the top 3 Alert cards</button>`);
+    if(v.reese!==null)ab.push(`<label class="tg"><input type="checkbox" id="reese" ${v.reese?'checked':''}> Reese uses Reese's Pieces</label>`);
+    if(ab.length)h+=`<div class="box stack"><h2>Abilities</h2>${ab.join('')}</div>`;
+    h+=luckHtml(v,true);
+    h+=`<button class="red" id="end" ${v.busy?'disabled':''}>${ST.confirmEnd?'Tap again to end battles':'End battles: recover and turn in'}</button>`;
+  }
+  else if(v.canNext){h+=`<div class="turn"><h2>Turn complete</h2><p>Pass the action to ${esc(v.nextName)}.</p></div><button ${v.busy?'disabled':''} data-a='{"t":"next"}'>Start ${esc(v.nextName)}'s turn</button>`}
+  else{h+=`<div class="box"><h2>${esc(v.curName)} is playing</h2><p class="hint">Watch the big screen. Your phone will buzz when it's your turn.</p></div>`;
+    h+=`<div class="box"><h2>Battle zones</h2><div class="stack">${v.zones.map(z=>zoneHtml(z,v)).join('')}</div></div>`;
+    h+=luckHtml(v,false)}
+  if(v.phase!=='draft'){
+    h+=`<div class="box"><h2>Your team</h2><div class="stack">${v.team.map(t=>heroHtml(t)).join('')||'<p class="hint">No heroes.</p>'}</div>${v.caps.length?`<p class="hint" style="margin-top:8px">Captured: ${esc(v.caps.join(', '))}</p>`:''}${v.skipNext?'<p class="err">Grounded: you skip your next battle.</p>':''}</div>`;
+    h+=`<div class="box"><h2>Scores</h2>${[{name:v.name,xp:v.xp,color:v.color}].concat(v.others).map(o=>`<p style="margin:4px 0"><span class="chip" style="background:${esc(o.color)}"></span> ${esc(o.name)}: <b>${o.xp}</b>/${v.goal}</p>`).join('')}</div>`;
+  }
+  h+=`<div class="box log"><h2>Log</h2>${(v.log||[]).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
+  a.innerHTML=h;
+}
+function luckHtml(v,playable){
+  if(!v.held.length)return '';
+  return `<div class="box stack"><h2>Training &amp; Luck</h2>${v.held.map(c=>`<div class="luck"><b>${esc(c.n)}</b>${esc(c.tx)}${playable?`<button class="alt" style="margin-top:8px" ${v.busy?'disabled':''} data-luck="${c.i}">Play</button>`:''}</div>`).join('')}${playable?'':'<p class="hint">You can play these on your turn.</p>'}</div>`;
+}
+function sheet(html){$('sin').innerHTML=html+'<button class="ghost" id="sclose">Cancel</button>';$('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on')}
+function sheetPeek(){if(!ST.peek)return;sheet(`<h3>Brody looks it up</h3><p class="hint">Choose the Alert card to put on top of the deck.</p>${ST.peek.map(c=>`<button class="alt" data-top="${c.i}">${esc(c.label)}</button>`).join('')}`)}
+
+/* ---------- input ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const v=ST.view;
+  if(b.id==='join'){ST.code=$('code').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);ST.name=$('nm').value.trim().slice(0,24)||'Player';if(ST.code.length!==4){$('code').focus();return}ST.screen='wait';ST.view=null;wake();connect();render();return}
+  if(b.id==='rejoin'){ST.screen='wait';ST.view=null;render();if(NMODE==='peer'&&ST.peer&&ST.peer.open)openConn();else connect();return}
+  if(b.id==='change'){ST.joined=false;ST.screen='join';try{ST.conn&&ST.conn.close()}catch(x){}render();return}
+  if(b.id==='rename'){const n=$('rn').value.trim().slice(0,24);if(n){ST.name=n;store.set('famalertName',n);send({type:'name',name:n})}return}
+  if(b.id==='sclose'){closeSheet();return}
+  if(b.dataset.sel!==undefined){ST.sel=b.dataset.sel;render();return}
+  if(b.dataset.a){const a=JSON.parse(b.dataset.a);ST.sel=null;send({type:'act',a});b.disabled=true;return}
+  if(b.dataset.top!==undefined){send({type:'top',i:+b.dataset.top});closeSheet();return}
+  if(b.id==='peek'){send({type:'peek'});return}
+  if(b.id==='end'){if(!ST.confirmEnd){ST.confirmEnd=true;render();return}ST.confirmEnd=false;send({type:'act',a:{t:'end'}});b.disabled=true;return}
+  if(b.dataset.luck!==undefined&&v){const c=v.held.find(x=>x.i===+b.dataset.luck);if(!c)return;
+    if(c.k==='heal1'){sheet(`<h3>${esc(c.n)}</h3><p class="hint">Choose a hero to fully heal.</p>${v.team.map(t=>`<button class="alt" data-tg='${esc(JSON.stringify({t:'luck',idx:c.i,tg:t.id}))}'>${esc(t.n)} · ${t.hits} hits</button>`).join('')}`);return}
+    if(c.k==='sab'){sheet(`<h3>${esc(c.n)}</h3><p class="hint">Choose a team to ground.</p>${v.others.map(o=>`<button class="red" data-tg='${esc(JSON.stringify({t:'luck',idx:c.i,tg:o.i}))}'>${esc(o.name)}</button>`).join('')}`);return}
+    send({type:'act',a:{t:'luck',idx:c.i}});b.disabled=true;return}
+  if(b.dataset.tg){send({type:'act',a:JSON.parse(b.dataset.tg)});closeSheet();return}
+});
+document.addEventListener('change',e=>{if(e.target.id==='reese')send({type:'reese',on:e.target.checked})});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='code'||e.target.id==='nm'))$('join')?.click()});
+
+if(ST.code.length===4&&ST.name&&QS.get('room')){ST.screen='wait';connect()}
+render();
+window.CTL={get ST(){return ST}};
+}
+</script>
+</body>
+</html>
